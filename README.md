@@ -1,1 +1,1 @@
-# earthos
+# EarthOS-Atlas

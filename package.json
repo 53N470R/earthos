@@ -1,0 +1,9 @@
+{
+  "name": "earthos-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
+  }
+}
