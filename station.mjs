@@ -1,5 +1,5 @@
 import {$,places,coordinates,icon,node,json,weatherURL,airURL,parseCoord,groupRows} from './model.mjs';
-import {createScene} from './scene.mjs?v=final';
+import {createScene} from './scene.mjs?v=wind-flow';
 import {forecastPanel} from './forecast.mjs';
 import {createLabs} from './labs.mjs';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));

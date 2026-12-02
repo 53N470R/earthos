@@ -292,3 +292,76 @@ html:has(#atlasViewer[open]) { overflow: hidden; }
 html { scrollbar-gutter: stable; }
 
 .atlas-motion {background:transparent;color:inherit;border:1px solid #87826e;padding:7px 12px;border-radius:5px;white-space:nowrap}
+.view-wind .atlas-preview { background-color: #17465a; }
+.view-wind .atlas-preview canvas { filter: hue-rotate(-18deg) saturate(1.25); }
+.view-wind .atlas-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(127deg, transparent 0 16px, #9ee7ff75 17px, transparent 18px 24px);
+  opacity: .63;
+}
+.is-wind #sphere { filter: brightness(.66) saturate(.77); }
+.is-wind #detailMap .leaflet-tile-pane { filter: brightness(.61) saturate(.72); }
+.orbit.is-map.is-wind .atlas-mode {
+  display: block;
+  top: 67px;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #22231af0;
+}
+.is-wind #detailMap { background: #176289; }
+.is-wind #detailMap .leaflet-tile-pane { filter: none; }
+.wind-base-tiles {
+  filter: grayscale(1) invert(1) brightness(3.15) contrast(1.24) sepia(1) hue-rotate(155deg) saturate(2.2);
+  mix-blend-mode: screen;
+  opacity: .50;
+}
+.wind-reference-tiles { filter: grayscale(1) invert(1) brightness(1.75); }
+.wind-legend { display: none; }
+.is-wind .wind-legend {
+  display: grid;
+  position: absolute;
+  z-index: 5;
+  top: 83px;
+  left: max(3vw, 16px);
+  width: 126px;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid #b2e1ff42;
+  border-radius: 9px;
+  background: #0d334bd9;
+  color: #effbff;
+  font-size: .8rem;
+  pointer-events: none;
+}
+.wind-legend > span,.wind-scale-labels { color: #d3effc; font-size: .69rem; }
+.wind-scale { height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(90deg,#65bdec,#a8e5ff,#e8fdff); }
+.wind-scale-labels { display: flex; justify-content: space-between; }
+.wind-timeline {
+  position: absolute;
+  z-index: 6;
+  inset: auto auto 88px 50%;
+  transform: translateX(-50%);
+  width: min(410px, calc(100% - 36px));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid #b2e1ff42;
+  color: #effbff;
+  background: #0d334bef;
+}
+.wind-timeline button { padding: 6px 9px; border-radius: 5px; background: #21739c; color: inherit; }
+.wind-timeline label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; font-size: .84rem; }
+.wind-timeline output { color: #d3effc; }
+.wind-timeline input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #9ee6ff; }
+@media(max-width:600px){
+  .is-wind .wind-legend { top: 51px; width: 110px; font-size: .74rem; }
+  .orbit.is-map.is-wind .atlas-mode { top: 111px; }
+  .wind-timeline { bottom: 79px; }
+}

@@ -8,8 +8,8 @@
   <title>EarthOS — Planetary atlas</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2310181d'/%3E%3Cg stroke='%23e89f75' stroke-width='2.4' fill='none' transform='rotate(-26 20 20)'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Cellipse cx='20' cy='20' rx='6' ry='13'/%3E%3Cpath d='M7 20h26'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preload" as="image" href="media/globe-poster.webp" fetchpriority="high">
-  <link rel="stylesheet" href="edition.css?v=final">
-  <script type="module" src="station.mjs?v=final"></script>
+  <link rel="stylesheet" href="edition.css?v=wind-flow">
+  <script type="module" src="station.mjs?v=wind-flow"></script>
 </head>
 <body>
 <a class="skip" href="#weather">Skip to the forecast</a>
@@ -47,7 +47,16 @@
   </div>
   <div class="map-ident" hidden><button class="dark-button" id="backOrbit"><span data-icon="orbit"></span>Globe</button><span id="mapName">Bengaluru</span></div>
   <div class="scene-compass" aria-hidden="true"><span>N</span><i></i></div>
-  <button class="atlas-return" id="closeAtlasViewer" type="button">← Atlas</button><p class="atlas-mode"><span id="atlasMode">Photorealistic</span><small id="atlasStatus" role="status"></small></p>
+  <button class="atlas-return" id="closeAtlasViewer" type="button">← Atlas</button><p class="atlas-mode"><span id="atlasMode">Photorealistic</span><small id="atlasStatus" role="status"></small><small id="windPin" hidden></small></p>
+  <aside class="wind-legend" aria-label="Wind speed legend">
+    <strong>Wind speed</strong><span>km/h at 10 m</span>
+    <div class="wind-scale"></div><div class="wind-scale-labels"><span>0</span><span>12</span><span>28</span><span>50+</span></div>
+  </aside>
+  <div class="wind-timeline" id="windTimeline" hidden>
+    <button id="windPlayback" type="button" aria-label="Play wind forecast">Play</button>
+    <label for="windHour"><strong>Wind forecast</strong><output id="windTime" for="windHour"></output></label>
+    <input id="windHour" type="range" min="0" max="0" value="0" aria-label="Wind forecast time">
+  </div>
   <div class="hero-rail">
     <div class="rail-left"><button id="layerButton" class="rail-button" aria-expanded="false" aria-controls="layerMenu"><span data-icon="layers"></span>Layers</button><span id="scaleText" class="rail-meta">Orbital view</span></div>
     <div class="rail-right"><button class="rail-button" id="motion" aria-label="Pause globe motion"><span data-icon="pause"></span></button><div class="zoom-pair"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>

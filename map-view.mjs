@@ -42,6 +42,14 @@ export async function createMap({onPin,onCamera,onTileStatus}){
   base.on('tileerror',()=>onTileStatus('Some map tiles are unavailable'));
   base.addTo(map);
 
+  const windBase=L.tileLayer(baseUrl+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
+    className:'wind-base-tiles',maxNativeZoom:16,maxZoom:19,keepBuffer:1,
+    attribution:'Wind basemap © Esri, HERE, Garmin, OpenStreetMap contributors'
+  });
+  const windLabels=L.tileLayer(baseUrl+'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{
+    className:'wind-reference-tiles',maxNativeZoom:16,maxZoom:19,keepBuffer:1
+  });
+
   const neighbourhoods=[
     ['Malleshwaram',13.0036,77.5649],['Rajajinagar',12.9917,77.5543],
     ['Shivajinagar',12.9848,77.6030],['Sadashivanagar',13.0089,77.5818],
@@ -53,7 +61,7 @@ export async function createMap({onPin,onCamera,onTileStatus}){
   function drawPlaceNames(){
     placeNames.clearLayers();
     const zoom=map.getZoom();
-    if(active==='street'||zoom<4)return;
+    if(active==='street'||active==='wind'||zoom<4)return;
     const size=map.getSize(), taken=[];
     const pin=map.getCenter();
     taken.push(map.latLngToContainerPoint(pin));
@@ -74,11 +82,19 @@ export async function createMap({onPin,onCamera,onTileStatus}){
   async function layer(mode){
     active=mode;const stamp=++layerVersion;if(environmental)environmental.remove();environmental=null;
     const note=$('layerNote'),legend=$('layerLegend');legend.hidden=true;note.textContent='';
+    if(mode==='wind'){
+      base.remove();
+      windBase.addTo(map);windLabels.addTo(map);
+      drawPlaceNames();
+      return;
+    }
+    windBase.remove();windLabels.remove();
+    if(!map.hasLayer(base))base.addTo(map);
     const streets=mode==='street';
     const target=streets?street+'{z}/{x}/{y}.png':satellite;
     if(base._url!==target)base.setUrl(target);
     drawPlaceNames();
-    if(streets||['sat','surface','events','field','night','plates','political'].includes(mode))return;
+    if(streets||['sat','surface','events','field','wind','night','plates','political'].includes(mode))return;
     let path,limit=6,attribution='NASA GIBS';
     try{
       if(mode==='radar'){
