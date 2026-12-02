@@ -1,7 +1,7 @@
 import {$,places,coordinates,icon,node,json,weatherURL,airURL,parseCoord,groupRows} from './model.mjs';
 import {createScene} from './scene.mjs?v=wind-flow';
 import {forecastPanel} from './forecast.mjs';
-import {createLabs} from './labs.mjs';
+import {createLabs} from './labs.mjs?v=drainage-bfs';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 let place=places[0],sequence=0,controller;
 const scene=createScene(p=>select(p)),panel=forecastPanel(scene),labs=createLabs(scene,()=>place,p=>select(p));

@@ -1,3 +1,4 @@
+import {traceConnectedDrains} from './drainage-bfs.mjs';
 import {$,clamp,number,measure,rainModel,gardenModel,climate,json,nearestSegment,places,node} from './model.mjs';
 const clear={rain:'Rainfall cross-section',coast:'Coastal elevation profile',garden:'One-hectare test plot'};
 export function createLabs(scene,getPlace,choose){
@@ -99,7 +100,7 @@ export function createLabs(scene,getPlace,choose){
   const water=()=>cityData||(cityData=json('media/bengaluru-water.json').catch(e=>{cityData=null;throw e}));
   const inCity=(lat,lon)=>lat>=12.83&&lat<=13.15&&lon>=77.45&&lon<=77.79;
   function reset(){
-    requestId++;lookupController?.abort();nearby=null;scene.clearNetwork();$('showLocal').hidden=true;$('nearDrains').disabled=false;
+    requestId++;lookupController?.abort();nearby=null;scene.clearNetwork();$('showLocal').hidden=true;$('traceDrains').hidden=true;$('drainMessage').textContent='';$('nearDrains').disabled=false;
     $('drainText').textContent='Explore Bengaluru’s 2022 stormwater records or check public mapping within 750 metres of this pin.';
   }
   $('cityDrains').onclick=async()=>{
@@ -122,7 +123,7 @@ export function createLabs(scene,getPlace,choose){
   }
   $('nearDrains').onclick=async()=>{
     const id=++requestId,p=getPlace();lookupController?.abort();lookupController=new AbortController();
-    $('nearDrains').disabled=true;$('drainText').textContent='Checking the area within 750 m…';$('showLocal').hidden=true;
+    $('nearDrains').disabled=true;$('drainText').textContent='Checking the area within 750 m…';$('showLocal').hidden=true;$('traceDrains').hidden=true;$('drainMessage').textContent='';
     try{
       let groups,source;if(inCity(p.lat,p.lon)){
         const d=await water();groups={};for(const [k,lines] of Object.entries(d.groups))groups[k]=lines.filter(line=>nearestSegment(line,p.lat,p.lon,750));
@@ -131,11 +132,22 @@ export function createLabs(scene,getPlace,choose){
       if(id!==requestId)return;nearby=groups;
       const count=Object.values(groups).reduce((n,g)=>n+g.length,0);
       $('drainText').textContent=count?number(count)+' mapped line segments within 750 m · '+source+'. Pipe capacity and blockage status need local measurements.':'No matching lines within 750 m in '+source+'. Drainage capacity remains unknown.';
-      $('showLocal').hidden=!count;
+      $('showLocal').hidden=!count;$('traceDrains').hidden=!count;
     }catch{if(id===requestId)$('drainText').textContent='The public drainage feed is unavailable for this pin. You can still simulate rainfall with your own catchment assumptions.'}
     finally{if(id===requestId)$('nearDrains').disabled=false}
   };
-  $('showLocal').onclick=()=>{if(nearby)scene.showNetwork(nearby,getPlace(),15)};
+  $('showLocal').onclick=()=>{
+    if(!nearby)return;
+    $('drainMessage').textContent='';
+    scene.showNetwork(nearby,getPlace(),15);
+  };
+  $('traceDrains').onclick=()=>{
+    if(!nearby)return;
+    const pin=getPlace();
+    const result=traceConnectedDrains(nearby,pin);
+    $('drainMessage').textContent='BFS reached '+number(result.vertices)+' mapped points and '+number(result.segments)+' connected segments. The trace follows shared mapped coordinates.';
+    scene.showNetwork(result.groups,pin,15);
+  };
   function year(){
     const y=val('year'),m=climate(y);$('yearOut').textContent=y;
     $('warming').textContent='+'+m.warming.toFixed(1)+' °C';$('forestLoss').textContent=number(m.forest)+' Mha';$('extremeRain').textContent=m.rain.toFixed(1)+'×';
