@@ -58,9 +58,9 @@ function interpolate(x,pts){
   for(let i=1;i<pts.length;i++){const [a,y]=pts[i-1],[b,z]=pts[i];if(x<=b)return y+(z-y)*clamp((x-a)/(b-a),0,1)}
   return pts.at(-1)[1];
 }
-export function climate(year){
-  const warming=interpolate(year,[[2030,1.5],[2050,2],[2090,2.7]]);
-  return {warming,forest:(year-2025)*4.12,rain:interpolate(warming,[[1.5,1.5],[2,1.7],[4,2.7]])};
+export function climate(year,{warmingTarget=2.7,annualForestLoss=4.12}={}){
+  const warming=interpolate(year,[[2030,1.5],[2050,1.5+(warmingTarget-1.5)*5/12],[2090,warmingTarget]]);
+  return {warming,forest:(year-2025)*annualForestLoss,rain:interpolate(warming,[[1.5,1.5],[2,1.7],[4,2.7]])};
 }
 export function rainRate(current){
   if(!current||(!Number.isFinite(current.rain)&&!Number.isFinite(current.showers)))return null;
@@ -85,16 +85,30 @@ export function weatherURL(place){
   const current='temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,precipitation,rain,showers,snowfall,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
   const hourly='temperature_2m,weather_code,is_day,precipitation_probability,precipitation,rain,showers,wind_speed_10m,wind_direction_10m,dew_point_2m,visibility,uv_index,cape,soil_temperature_0cm,soil_moisture_0_to_1cm,shortwave_radiation,snow_depth';
   const daily='sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum';
-  return 'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'auto',forecast_days:7,current,hourly,daily});
+  return 'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'Asia/Kolkata',forecast_days:7,current,hourly,daily});
 }
 export const pollutants={pm2_5:'PM2.5',pm10:'PM10',nitrogen_dioxide:'Nitrogen dioxide',ozone:'Ozone',carbon_monoxide:'Carbon monoxide',sulphur_dioxide:'Sulphur dioxide',dust:'Dust'};
-export const airURL=p=>'https://air-quality-api.open-meteo.com/v1/air-quality?'+new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'auto',current:['us_aqi',...Object.keys(pollutants)].join(',')});
+export const airURL=p=>'https://air-quality-api.open-meteo.com/v1/air-quality?'+new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Asia/Kolkata',current:['us_aqi',...Object.keys(pollutants)].join(',')});
 export async function json(url,signal,timeout=10000){
   const timer=AbortSignal.timeout(timeout);
   const response=await fetch(url,{signal:signal?AbortSignal.any([signal,timer]):timer});
   if(!response.ok)throw Error('Source returned '+response.status);
   return response.json();
 }
-export function formatLocal(iso){return iso?.replace('T',' · ').slice(0,18)||'Time unavailable'}
+const istFormatter=new Intl.DateTimeFormat('en-IN',{
+  timeZone:'Asia/Kolkata',year:'numeric',month:'short',day:'2-digit',weekday:'short',
+  hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+export function timeInIST(value,offsetSeconds=0){
+  const unzoned=typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value);
+  const stamp=unzoned?Date.parse(value+'Z')-offsetSeconds*1000:new Date(value??NaN).getTime();
+  if(!Number.isFinite(stamp))return null;
+  const parts=Object.fromEntries(istFormatter.formatToParts(stamp).map(({type,value})=>[type,value]));
+  return {clock:parts.hour+':'+parts.minute,day:parts.weekday,date:parts.day+' '+parts.month+' '+parts.year};
+}
+export function formatIST(value,offsetSeconds=0){
+  const time=timeInIST(value,offsetSeconds);
+  return time?time.date+' · '+time.clock+' IST':'Time unavailable';
+}
 export function groupRows(dl,items){dl.replaceChildren(...items.map(([label,value])=>{const d=node('div');d.append(node('dt',label),node('dd',value));return d}))}
 

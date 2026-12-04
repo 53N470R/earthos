@@ -3,20 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10181d">
+  <meta name="theme-color" content="#141413">
   <meta name="description" content="Turn the Earth, follow the weather at any coordinate, and experiment with rain, drainage and a changing coastline.">
   <title>EarthOS</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2310181d'/%3E%3Cg stroke='%23e89f75' stroke-width='2.4' fill='none' transform='rotate(-26 20 20)'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Cellipse cx='20' cy='20' rx='6' ry='13'/%3E%3Cpath d='M7 20h26'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="preload" as="image" href="media/globe-poster.webp" fetchpriority="high">
-  <link rel="stylesheet" href="edition.css?v=wind-flow">
-  <script type="module" src="station.mjs?v=drainage-bfs"></script>
+  <link rel="preload" as="image" href="media/globe-poster.webp?v=globe-hd" fetchpriority="high">
+  <link rel="stylesheet" href="edition.css?v=globe-hd">
+  <link rel="stylesheet" href="appearance.css?v=strr">
+  <script type="module" src="station.mjs?v=globe-hd"></script>
+  <script type="module" src="scenario.mjs?v=strr"></script>
 </head>
 <body>
 <a class="skip" href="#weather">Skip to the forecast</a>
 <header class="masthead">
   <div class="mast-inner">
     <a class="identity" href="#orbit" aria-label="EarthOS globe"><span class="brand-icon" aria-hidden="true"></span>Earth<span class="brand-os">OS</span></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="#atlas">Atlas</a><a href="#orbit">Globe</a><a href="#weather">Weather</a><a href="#experiments">Experiments</a><a href="#futures">Climate</a></nav>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#orbit">Globe</a><a href="#weather">Weather</a><a href="incidents/">Incidents</a><a href="bfs/">Water Lab</a><a href="#futures">Climate</a></nav>
     <button class="place-search" id="openSearch"><span data-icon="search"></span><span>Find a place</span><kbd>/</kbd></button>
   </div>
 </header>
@@ -30,11 +32,12 @@
     </header>
     <div id="atlasViews" class="atlas-views" aria-label="Globe views"></div>
   </div>
+</section>
 <dialog id="atlasViewer" aria-labelledby="atlasMode">
 <section id="orbit" class="orbit" aria-label="Interactive Earth">
   <div class="star-field" aria-hidden="true"></div>
   <div id="stage" class="stage" tabindex="0" role="region" aria-label="Earth globe. Drag to rotate, click to drop a pin, use plus and minus to zoom, or use the arrow keys to rotate.">
-    <div id="sphereBox"><img id="poster" src="media/globe-poster.webp" width="840" height="840" fetchpriority="high" alt=""><canvas id="sphere" aria-hidden="true"></canvas></div>
+    <div id="sphereBox"><img id="poster" src="media/globe-poster.webp?v=globe-hd" width="960" height="960" fetchpriority="high" alt=""><canvas id="sphere" aria-hidden="true"></canvas></div>
     <div id="detailMap" hidden></div>
     <canvas id="weatherFx" aria-hidden="true"></canvas>
     <div id="pinLabel" class="pin-label" hidden><i></i><span></span></div>
@@ -47,7 +50,7 @@
   </div>
   <div class="map-ident" hidden><button class="dark-button" id="backOrbit"><span data-icon="orbit"></span>Globe</button><span id="mapName">Bengaluru</span></div>
   <div class="scene-compass" aria-hidden="true"><span>N</span><i></i></div>
-  <button class="atlas-return" id="closeAtlasViewer" type="button">← Atlas</button><p class="atlas-mode"><span id="atlasMode">Photorealistic</span><small id="atlasStatus" role="status"></small><small id="windPin" hidden></small></p>
+  <button class="atlas-return" id="closeAtlasViewer" type="button">Close</button><p class="atlas-mode"><span id="atlasMode">Photorealistic</span><small id="atlasStatus" role="status"></small><small id="windPin" hidden></small></p>
   <aside class="wind-legend" aria-label="Wind speed legend">
     <strong>Wind speed</strong><span>km/h at 10 m</span>
     <div class="wind-scale"></div><div class="wind-scale-labels"><span>0</span><span>12</span><span>28</span><span>50+</span></div>
@@ -73,7 +76,6 @@
   <div class="scene-credit" id="sceneCredit">NASA composite · illustrative lighting</div>
 </section>
 </dialog>
-</section>
 <div class="location-strip">
   <div class="shell strip-inner"><span><span class="sight"></span><strong id="stripName">Bengaluru</strong><span id="stripCoord">12.97° N &nbsp; 77.59° E</span></span><a href="#weather"><span data-icon="down"></span> Location report</a></div>
 </div>
@@ -89,45 +91,43 @@
   <div class="weather-columns"><div><h3>Seven-day outlook</h3><div id="week"></div></div><div><h3>At this location</h3><dl class="vitals" id="vitals"></dl><details><summary>Atmosphere and ground</summary><dl class="readings" id="ground"></dl></details></div></div>
   <div class="instrument-row">
     <article class="air-instrument"><h3><span data-icon="air"></span>Air quality</h3><strong id="aqi">—</strong><span id="aqiClass">US AQI</span><div class="aqi-scale"><i id="aqiTick" hidden></i></div><small id="airTime"></small><details><summary>Pollutants</summary><dl id="pollution" class="readings"></dl></details></article>
-    <article><h3><span data-icon="sun"></span>Sunlight</h3><canvas id="sunDial" width="480" height="120" aria-label="Daylight arc for this pin"></canvas><div class="paired"><div><small>Sunrise</small><b id="sunUp">—</b></div><div><small>Sunset</small><b id="sunDown">—</b></div></div></article>
+    <article><h3><span data-icon="sun"></span>Sunlight</h3><canvas id="sunDial" width="480" height="120" aria-label="Daylight arc for this pin"></canvas><div class="paired"><div><small>Sunrise · IST</small><b id="sunUp">—</b></div><div><small>Sunset · IST</small><b id="sunDown">—</b></div></div></article>
     <article><h3><span data-icon="wind"></span>Wind</h3><div class="wind-layout"><div class="wind-dial" aria-hidden="true"><span>N</span><i id="windNeedle"></i></div><div><strong id="windValue">—</strong><small id="windInfo">Wind at 10 m</small></div></div></article>
   </div>
   <details class="marine"><summary>Ocean and swell</summary><p>Wave height, period, swell and sea temperature near an offshore pin.</p><button id="marineBtn" class="outline-button">Read marine conditions</button><p id="marineState" aria-live="polite"></p><dl class="readings" id="marine"></dl></details>
 </section>
-<section class="signals" id="signals"><div class="shell">
-  <div class="section-heading"><div><p class="kicker">Weather &amp; natural events</p><h2>On the horizon</h2></div></div>
-  <div class="signal-grid"><article><figure class="storm-plate"><img src="storm.jpg" loading="lazy" alt="Hurricane Milton seen from orbit"><figcaption>Hurricane Milton · NASA, 2024</figcaption></figure><h3>Forecast at the pin</h3><div id="predictor" role="status">Checking the next 48 hours…</div></article>
-    <article><div class="block-header"><h3>Reported around the world</h3><select id="eventFilter" aria-label="Filter natural events"><option value="">All events</option><option>Severe Storms</option><option>Volcanoes</option><option>Earthquakes</option><option>Wildfires</option><option>Floods</option></select></div><div id="reports"></div><small id="eventSource"></small></article></div>
-</div></section>
-<section class="shell chapter" id="experiments">
-  <div class="section-heading"><div><p class="kicker" id="experimentLocation">At your pin</p><h2>Water experiments</h2></div></div>
-  <div class="lab-tabs" role="group" aria-label="Water experiment"><button data-lab="rain" aria-pressed="true">Rain &amp; drainage</button><button data-lab="coast" aria-pressed="false">Sea level</button><button data-lab="garden" aria-pressed="false">Rain garden</button></div>
-  <div class="lab-grid">
-    <div class="lab-art"><canvas id="labCanvas" width="680" height="440" aria-label="Illustration of runoff at the selected rainfall intensity"></canvas><div class="art-caption"><span id="plotCaption">Rainfall cross-section</span><span id="plotUnit">Illustration</span></div></div>
-    <div class="lab-inputs">
-      <div id="lab-rain"><h3>Rain on a catchment</h3><label class="slider-label" for="rate">Rainfall intensity <output id="rateOut"></output></label><input type="range" id="rate" min="0" max="160" step="1" value="25">
-        <label class="slider-label" for="minutes">Duration <output id="minutesOut"></output></label><input type="range" id="minutes" min="5" max="360" step="5" value="60">
-        <details><summary>Catchment and drain capacity</summary><div class="form-pair"><label>Catchment (ha)<input id="area" type="number" value="1" min=".01" max="10000" step="any"></label><label>Runoff (%)<input id="runoff" type="number" value="60" min="0" max="100"></label><label>Drain capacity (L/s)<input id="capacity" type="number" min="0" step="any" placeholder="Unknown"></label></div></details>
-        <div class="lab-result" id="rainResult" aria-live="polite"></div><button class="ink-button" id="replay"><span data-icon="play"></span>Replay storm</button></div>
-      <div id="lab-coast" hidden><h3>Raise the coastline</h3><p>Highlight land between today's mean sea level and a water height you choose.</p><label class="slider-label" for="sea">Sea-level rise <output id="seaOut"></output></label><input type="range" id="sea" min="0" max="100" step="1" value="3"><p class="lab-result" id="seaResult"></p><button id="showCoast" class="ink-button"><span data-icon="layers"></span>Apply to map</button><small>Uses elevation at the available resolution. Includes disconnected lowlands. Tides, barriers and flowing water are excluded.</small></div>
-      <div id="lab-garden" hidden><h3>Plant a rain garden</h3><p>Compare pavement and planted ground on a one-hectare plot at the pin.</p><label class="slider-label" for="depth">Storm depth <output id="depthOut"></output></label><input type="range" id="depth" min="0" max="150" value="50">
-        <label class="slider-label" for="garden">Planted area <output id="gardenOut"></output></label><input type="range" id="garden" min="0" max="100" value="30"><div class="lab-result" id="gardenResult" aria-live="polite"></div><button id="plotGarden" class="ink-button">Show test plot</button><small>Assumes 90% runoff from pavement and 25% from planted ground.</small></div>
-    </div>
+<section id="futures" class="climate"><div class="shell climate-inner scenario-layout">
+  <div class="scenario-controls">
+    <p class="kicker">Global scenarios</p><h2>Earth through time</h2>
+    <p>Adjust warming and forest loss assumptions to see their projected effects.</p>
+    <label class="slider-label" for="year">Scenario year <output id="yearOut" for="year">2050</output></label>
+    <input id="year" type="range" min="2030" max="2090" value="2050" step="1">
+    <label class="slider-label" for="warmingTarget">Warming by 2090 <output id="warmingTargetOut" for="warmingTarget">+2.7 °C</output></label>
+    <input id="warmingTarget" type="range" min="1.5" max="4" value="2.7" step=".1">
+    <label class="slider-label" for="forestRate">Annual net forest loss <output id="forestRateOut" for="forestRate">4.12 Mha/yr</output></label>
+    <input id="forestRate" type="range" min="0" max="10" value="4.12" step=".01">
+    <details class="climate-method"><summary>How this scenario works</summary>
+      <p>Choose the warming in 2090 relative to 1850–1900. The chart interpolates from a +1.5 °C starting point in 2030. The heavy-rain curve uses IPCC estimates for how warming changes the frequency of a historically once-a-decade event. Net forest loss is a separate calculation that applies your chosen annual rate from 2025. The default annual rate comes from FAO's 2015–2025 estimate.</p>
+      <a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf">IPCC assessment</a> · <a href="https://www.fao.org/interactive/2025/forest-resources-assessment/en/">FAO forest assessment</a>
+    </details>
   </div>
-  <div class="drain-box"><div class="drain-figure"><img src="media/drainage.png" loading="lazy" alt="The primary, secondary and tertiary stormwater network across Bengaluru in the 2022 municipal map"><small>Bengaluru · surface drainage</small></div><div><h3>Drainage records</h3><p id="drainText">Explore the mapped Bengaluru network or check waterways within 750 metres of your pin.</p><div class="inline-buttons"><button id="cityDrains" class="outline-button">Bengaluru network</button><button id="nearDrains" class="outline-button">Check this pin</button><button id="showLocal" class="outline-button" hidden>Show nearby lines</button><button id="traceDrains" class="outline-button" hidden>Trace connected drains (BFS)</button></div><p id="drainMessage" class="detail-note" role="status"></p><small><a href="https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps" target="_blank" rel="noreferrer">Municipal stormwater maps</a> · <a href="https://data.opencity.in/dataset/bwssb-sewerage-line-maps-for-bengaluru" target="_blank" rel="noreferrer">Sanitary sewer maps</a></small></div></div>
-</section>
-<section id="futures" class="climate"><div class="climate-image" role="img" aria-label="Satellite view of forest clearance in the Amazon"></div><div class="shell climate-inner">
-  <p class="kicker">Global scenarios</p><h2>Earth through time</h2><p>Move through an intermediate emissions pathway and see how continued forest loss and warming change the outlook.</p>
-  <div class="timeline"><div><label for="year">Scenario year</label><output id="yearOut" for="year">2050</output></div><input id="year" type="range" min="2030" max="2090" value="2050" step="1"><div class="time-labels"><span>2030</span><span>2060</span><span>2090</span></div></div>
-  <div class="climate-stats"><div><b id="warming"></b><span>Global warming</span></div><div><b id="forestLoss"></b><span>Net forest loss since 2025</span></div><div><b id="extremeRain"></b><span>Heavy-rain frequency</span></div></div>
-  <details class="climate-method"><summary>How to read this scenario</summary><p>Temperature is interpolated between IPCC SSP2-4.5 assessment periods, relative to 1850–1900. Heavy rain refers to the global land frequency of a historical one-in-ten-year event. Forest area assumes the 2015–2025 net loss of 4.12 million hectares per year continues. These are independent, illustrative trends.</p><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf">IPCC assessment</a> · <a href="https://www.fao.org/interactive/2025/forest-resources-assessment/en/">FAO forest assessment</a> · <a href="climate.html">Explore the city climate lab</a></details>
+  <div class="scenario-visual">
+    <div class="scenario-head"><h3 id="scenarioTitle">Projected changes</h3><span id="scenarioYear">2050</span></div>
+    <div class="scenario-metrics" aria-labelledby="scenarioTitle">
+      <div><b id="warming"></b><span>Global warming</span></div>
+      <div><b id="forestLoss"></b><span>Forest loss since 2025</span></div>
+      <div><b id="extremeRain"></b><span>Heavy-rain frequency</span></div>
+    </div>
+    <canvas id="scenarioChart" aria-hidden="true"></canvas>
+    <p class="scenario-note">Illustrative scenario · fixed axes for comparison</p>
+  </div>
 </div></section>
 </main>
-<footer class="footer"><div class="shell"><a href="#orbit" class="identity"><span class="brand-icon" aria-hidden="true"></span>Earth<span class="brand-os">OS</span></a><button id="sourcesButton">Data &amp; imagery</button><a href="#orbit">Back to globe</a></div></footer>
+<footer class="footer"><div class="shell"><button id="sourcesButton">Data &amp; imagery</button><a href="https://strr.tech" class="strr-credit">an <strong>strr</strong> product</a></div></footer>
 <dialog id="searchDialog"><div class="dialog-head"><h2>Find a place</h2><button class="icon-btn" data-close aria-label="Close search">×</button></div><label class="search-input"><span data-icon="search"></span><input id="query" type="search" placeholder="City or latitude, longitude" autocomplete="off" aria-label="City or latitude, longitude"></label><p id="searchStatus" class="detail-note" role="status"></p><div id="matches" class="matches"></div></dialog>
 <dialog id="sourcesDialog"><div class="dialog-head"><h2>Data &amp; imagery</h2><button data-close class="icon-btn" aria-label="Close">×</button></div><div class="sources-list">
-  <p><b>Weather, air and waves</b> Model estimates from Open-Meteo and its weather, CAMS and marine providers. Times follow the selected location. Each saved reading carries its date. <a href="https://open-meteo.com/">Open-Meteo</a></p>
-  <p><b>Imagery and terrain</b> Orbital surface and cloud composites are illustrative. Regional imagery is supplied by Esri and its imagery partners. Street mapping © OpenStreetMap contributors. Elevation from Terrarium terrain tiles. <a href="https://www.openstreetmap.org/copyright">OSM licence</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain tiles</a></p>
+  <p><b>Weather, air and waves</b> Model estimates from Open-Meteo and its weather, CAMS and marine providers. Times are shown in India Standard Time (IST). Each saved reading carries its date. <a href="https://open-meteo.com/">Open-Meteo</a></p>
+  <p><b>Imagery and terrain</b> Daytime surface adapted from <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">NASA Blue Marble: Next Generation</a>. The illustrative cloud texture is resized and converted to an opacity mask from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Regional imagery is supplied by Esri and its imagery partners. Street mapping © OpenStreetMap contributors. Elevation from Terrarium terrain tiles. <a href="https://www.openstreetmap.org/copyright">OSM licence</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain tiles</a></p>
   <p><b>Atlas maps</b> Country boundaries from <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Tectonic plate boundaries from <a href="https://github.com/fraxen/tectonicplates">PB2002 by Peter Bird, converted by Hugo Ahlenius / Nordpil</a> under the Open Data Commons Attribution License. Night imagery via <a href="https://github.com/vasturiano/three-globe">three-globe</a>.</p>
   <p><b>Global weather imagery</b> IMERG satellite rain and MERRA-2 monthly temperature use NASA GIBS. RainViewer radar coverage varies by region. <a href="https://www.earthdata.nasa.gov/data/tools/gibs">NASA GIBS</a> · <a href="https://www.rainviewer.com/">RainViewer</a></p>
   <p><b>Natural events</b> Dated NASA EONET reports and USGS significant earthquakes. Selected storm and volcano animations illustrate the event type. <a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://earthquake.usgs.gov/">USGS</a></p>

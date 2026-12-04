@@ -1,7 +1,8 @@
+import {formatIST} from './model.mjs?v=strr';
 const size = 1024;
 export const atlasSurfaces={
-  political:['media/earth-political.png','Natural Earth · administrative boundaries'],
-  plates:['media/earth-plates.webp','PB2002 · Peter Bird and Hugo Ahlenius / Nordpil'],
+  political:['media/earth-political.webp?v=globe-hd','Natural Earth · administrative boundaries'],
+  plates:['media/earth-plates.webp?v=globe-hd','PB2002 · Peter Bird and Hugo Ahlenius / Nordpil'],
   night:['media/earth-night.jpg','Earth at night · imagery via three-globe'],
 };
 export async function orbitalSurface(layer, signal) {
@@ -25,7 +26,7 @@ export async function orbitalSurface(layer, signal) {
     if(!frame)throw Error('No radar frames available');
     coverage=(x,y)=>radar.host+'/v2/coverage/0/256/2/'+x+'/'+y+'/0/0_0.png';
     url = (x,y) => radar.host+frame.path+'/256/2/'+x+'/'+y+'/2/1_1.png';
-    credit = 'RainViewer · '+new Date(frame.time*1000).toISOString().slice(0,16)+' UTC · regional coverage';
+    credit = 'RainViewer · '+formatIST(frame.time*1000)+' · regional coverage';
   } else {
     const product = layer === 'satRain' ? 'IMERG_Precipitation_Rate_30min' : 'MERRA2_2m_Air_Temperature_Monthly';
     url = (x,y) => 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+product+'/default/default/GoogleMapsCompatible_Level6/2/'+y+'/'+x+'.png';

@@ -1,5 +1,5 @@
 import {traceConnectedDrains} from './drainage-bfs.mjs';
-import {$,clamp,number,measure,rainModel,gardenModel,climate,json,nearestSegment,places,node} from './model.mjs';
+import {$,clamp,number,measure,rainModel,gardenModel,json,nearestSegment,places,node} from './model.mjs';
 const clear={rain:'Rainfall cross-section',coast:'Coastal elevation profile',garden:'One-hectare test plot'};
 export function createLabs(scene,getPlace,choose){
   const canvas=$('labCanvas'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -148,10 +148,5 @@ export function createLabs(scene,getPlace,choose){
     $('drainMessage').textContent='BFS reached '+number(result.vertices)+' mapped points and '+number(result.segments)+' connected segments. The trace follows shared mapped coordinates.';
     scene.showNetwork(result.groups,pin,15);
   };
-  function year(){
-    const y=val('year'),m=climate(y);$('yearOut').textContent=y;
-    $('warming').textContent='+'+m.warming.toFixed(1)+' °C';$('forestLoss').textContent=number(m.forest)+' Mha';$('extremeRain').textContent=m.rain.toFixed(1)+'×';
-  }
-  $('year').oninput=year;year();readings();return {reset};
+  readings();return {reset};
 }
-

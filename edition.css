@@ -151,7 +151,7 @@ main:has(#weather){background:var(--paper)}
   border: 1px solid #87826e;
   background: radial-gradient(circle at 30% 26%, #87826e, #464831 65%, #2e2f23);
 }
-.swatch-sat { background: url("media/globe-poster.webp") center / cover; }
+.swatch-sat { background: url("media/globe-poster.webp?v=globe-hd") center / cover; }
 .swatch-street { background: repeating-linear-gradient(38deg, #87826e 0 2px, #2e2f23 2px 9px); }
 .swatch-field { background: repeating-linear-gradient(120deg, #464831 0 6px, #f1ebe4 7px, #464831 8px 11px); }
 .swatch-satRain { background: radial-gradient(ellipse at 30% 45%, #f1ebe4, #87826e 27%, #464831 52%, #2e2f23 72%); }
@@ -185,7 +185,7 @@ main:has(#weather){background:var(--paper)}
   border-radius: 50%;
   transform: rotate(-25deg);
   box-shadow: 0 0 45px #87826e66;
-  background: linear-gradient(#22231a38, #22231a), url("media/globe-poster.webp") center top / cover;
+  background: linear-gradient(#22231a38, #22231a), url("media/globe-poster.webp?v=globe-hd") center top / cover;
   opacity: .32;
 }
 .atlas-inner { padding-block: clamp(32px, 6vh, 75px) clamp(34px, 7vh, 88px); }
@@ -224,22 +224,22 @@ main:has(#weather){background:var(--paper)}
 .atlas-view small { font-size: .76rem; color: #f1ebe4cc; }
 .atlas-preview {
   display: block;
-  width: clamp(76px, min(17vw, 19vh), 172px);
+  width: clamp(108px, 13vw, 172px);
   aspect-ratio: 1;
   margin-bottom: 4px;
   border-radius: 50%;
   overflow: hidden;
-  background: url("media/globe-poster.webp") 50% 50% / 105%;
+  background: url("media/globe-poster.webp?v=globe-hd") 50% 50% / 105%;
   transition: transform .24s ease;
 }
 .atlas-view:hover .atlas-preview, .atlas-view:focus-visible .atlas-preview { transform: translateY(-4px); }
 .view-surface .atlas-preview { filter: saturate(.66) contrast(1.25); }
 .view-street .atlas-preview { filter: grayscale(1) sepia(.4) brightness(1.22); }
-.view-events .atlas-preview { background-image: radial-gradient(circle at 47% 39%, #f1ebe4 0 2%, transparent 4%), radial-gradient(circle at 71% 44%, #f1ebe4 0 2%, transparent 5%), radial-gradient(circle at 29% 76%, #f1ebe4 0 2%, transparent 5%), url("media/globe-poster.webp"); }
-.view-temperature .atlas-preview { background-image: linear-gradient(#f1ebe470, #734e30a0 45%, #734e30c0 55%, #87826e60), url("media/globe-poster.webp"); }
-.view-satRain .atlas-preview { background-image: radial-gradient(ellipse at 46% 50%, #f1ebe4a0, transparent 42%), url("media/globe-poster.webp"); }
-.view-radar .atlas-preview { background-image: repeating-radial-gradient(circle at 68% 46%, transparent 0 14%, #f1ebe455 15% 16%, transparent 17% 30%), url("media/globe-poster.webp"); }
-.view-field .atlas-preview { background-image: repeating-linear-gradient(119deg, transparent 0 12px, #f1ebe460 13px 14px, transparent 15px 23px), url("media/globe-poster.webp"); }
+.view-events .atlas-preview { background-image: radial-gradient(circle at 47% 39%, #f1ebe4 0 2%, transparent 4%), radial-gradient(circle at 71% 44%, #f1ebe4 0 2%, transparent 5%), radial-gradient(circle at 29% 76%, #f1ebe4 0 2%, transparent 5%), url("media/globe-poster.webp?v=globe-hd"); }
+.view-temperature .atlas-preview { background-image: linear-gradient(#f1ebe470, #734e30a0 45%, #734e30c0 55%, #87826e60), url("media/globe-poster.webp?v=globe-hd"); }
+.view-satRain .atlas-preview { background-image: radial-gradient(ellipse at 46% 50%, #f1ebe4a0, transparent 42%), url("media/globe-poster.webp?v=globe-hd"); }
+.view-radar .atlas-preview { background-image: repeating-radial-gradient(circle at 68% 46%, transparent 0 14%, #f1ebe455 15% 16%, transparent 17% 30%), url("media/globe-poster.webp?v=globe-hd"); }
+.view-field .atlas-preview { background-image: repeating-linear-gradient(119deg, transparent 0 12px, #f1ebe460 13px 14px, transparent 15px 23px), url("media/globe-poster.webp?v=globe-hd"); }
 .atlas-return, .atlas-mode { position: absolute; z-index: 5; top: 22px; color: #f1ebe4; }
 .atlas-return { left: max(5vw, calc((100% - var(--shell))/2)); text-underline-offset: 4px; }
 .atlas-mode { left: 50%; transform: translateX(-50%); text-align: center; margin: 0; font-weight: 600; pointer-events: none; }
@@ -263,10 +263,10 @@ main:has(#weather){background:var(--paper)}
   .atlas-heading a { font-size: .82rem; }
   .atlas-mode { top: 52px; }
 }
-.view-surface .atlas-preview,.swatch-surface { background: url("media/preview-surface.png") center / cover; filter: none; }
-.view-plates .atlas-preview,.swatch-plates { background: url("media/preview-plates.png") center / cover; }
-.view-night .atlas-preview,.swatch-night { background: url("media/preview-night.png") center / cover; }
-.view-political .atlas-preview,.swatch-political { background: url("media/preview-political.png") center / cover; }
+.view-surface .atlas-preview,.swatch-surface { background: url("media/preview-surface.webp?v=globe-hd") center / cover; filter: none; }
+.view-plates .atlas-preview,.swatch-plates { background: url("media/preview-plates.webp?v=globe-hd") center / cover; }
+.view-night .atlas-preview,.swatch-night { background: url("media/preview-night.webp?v=globe-hd") center / cover; }
+.view-political .atlas-preview,.swatch-political { background: url("media/preview-political.webp?v=globe-hd") center / cover; }
 .orbit.is-map .layer-options label:has(input:is([value="plates"],[value="night"],[value="political"])){display:none}
 #atlasViewer {
   width: min(1260px, calc(100% - 28px));

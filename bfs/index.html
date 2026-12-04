@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141413">
+  <meta name="description" content="Turn the Earth, follow the weather at any coordinate, and experiment with rain, drainage and a changing coastline.">
+  <title>EarthOS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2310181d'/%3E%3Cg stroke='%23e89f75' stroke-width='2.4' fill='none' transform='rotate(-26 20 20)'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Cellipse cx='20' cy='20' rx='6' ry='13'/%3E%3Cpath d='M7 20h26'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="media/globe-poster.webp?v=globe-hd" fetchpriority="high">
+  <link rel="stylesheet" href="edition.css?v=globe-hd">
+  <link rel="stylesheet" href="appearance.css?v=strr">
+  <script type="module" src="station.mjs?v=globe-hd"></script>
+</head>
+<body>
+<a class="skip" href="./bfs/#experiments">Skip to content</a>
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="identity" href="./" aria-label="EarthOS home"><span class="brand-icon" aria-hidden="true"></span>Earth<span class="brand-os">OS</span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#orbit">Globe</a><a href="./#weather">Weather</a><a href="incidents/">Incidents</a><a href="bfs/" aria-current="page">Water Lab</a><a href="./#futures">Climate</a></nav>
+    <button class="place-search" id="openSearch"><span data-icon="search"></span><span>Find a place</span><kbd>/</kbd></button>
+  </div>
+</header>
+<main>
+<section class="shell chapter" id="experiments">
+  <div class="section-heading"><div><p class="kicker" id="experimentLocation">At your pin</p><h1>Water experiments</h1></div></div>
+  <div class="lab-tabs" role="group" aria-label="Water experiment"><button data-lab="rain" aria-pressed="true">Rain &amp; drainage</button><button data-lab="coast" aria-pressed="false">Sea level</button><button data-lab="garden" aria-pressed="false">Rain garden</button></div>
+  <div class="lab-grid">
+    <div class="lab-art"><canvas id="labCanvas" width="680" height="440" aria-label="Illustration of runoff at the selected rainfall intensity"></canvas><div class="art-caption"><span id="plotCaption">Rainfall cross-section</span><span id="plotUnit">Illustration</span></div></div>
+    <div class="lab-inputs">
+      <div id="lab-rain"><h3>Rain on a catchment</h3><label class="slider-label" for="rate">Rainfall intensity <output id="rateOut"></output></label><input type="range" id="rate" min="0" max="160" step="1" value="25">
+        <label class="slider-label" for="minutes">Duration <output id="minutesOut"></output></label><input type="range" id="minutes" min="5" max="360" step="5" value="60">
+        <details><summary>Catchment and drain capacity</summary><div class="form-pair"><label>Catchment (ha)<input id="area" type="number" value="1" min=".01" max="10000" step="any"></label><label>Runoff (%)<input id="runoff" type="number" value="60" min="0" max="100"></label><label>Drain capacity (L/s)<input id="capacity" type="number" min="0" step="any" placeholder="Unknown"></label></div></details>
+        <div class="lab-result" id="rainResult" aria-live="polite"></div><button class="ink-button" id="replay"><span data-icon="play"></span>Replay storm</button></div>
+      <div id="lab-coast" hidden><h3>Raise the coastline</h3><p>Highlight land between today's mean sea level and a water height you choose.</p><label class="slider-label" for="sea">Sea-level rise <output id="seaOut"></output></label><input type="range" id="sea" min="0" max="100" step="1" value="3"><p class="lab-result" id="seaResult"></p><button id="showCoast" class="ink-button"><span data-icon="layers"></span>Apply to map</button><small>Uses elevation at the available resolution. Includes disconnected lowlands. Tides, barriers and flowing water are excluded.</small></div>
+      <div id="lab-garden" hidden><h3>Plant a rain garden</h3><p>Compare pavement and planted ground on a one-hectare plot at the pin.</p><label class="slider-label" for="depth">Storm depth <output id="depthOut"></output></label><input type="range" id="depth" min="0" max="150" value="50">
+        <label class="slider-label" for="garden">Planted area <output id="gardenOut"></output></label><input type="range" id="garden" min="0" max="100" value="30"><div class="lab-result" id="gardenResult" aria-live="polite"></div><button id="plotGarden" class="ink-button">Show test plot</button><small>Assumes 90% runoff from pavement and 25% from planted ground.</small></div>
+    </div>
+  </div>
+  <div class="drain-box"><div class="drain-figure"><img src="media/drainage.png" loading="lazy" alt="The primary, secondary and tertiary stormwater network across Bengaluru in the 2022 municipal map"><small>Bengaluru · surface drainage</small></div><div><h3>Drainage records</h3><p id="drainText">Explore the mapped Bengaluru network or check waterways within 750 metres of your pin.</p><div class="inline-buttons"><button id="cityDrains" class="outline-button">Bengaluru network</button><button id="nearDrains" class="outline-button">Check this pin</button><button id="showLocal" class="outline-button" hidden>Show nearby lines</button><button id="traceDrains" class="outline-button" hidden>Trace connected drains (BFS)</button></div><p id="drainMessage" class="detail-note" role="status"></p><small><a href="https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps" target="_blank" rel="noreferrer">Municipal stormwater maps</a> · <a href="https://data.opencity.in/dataset/bwssb-sewerage-line-maps-for-bengaluru" target="_blank" rel="noreferrer">Sanitary sewer maps</a></small></div></div>
+</section>
+<dialog id="atlasViewer" aria-labelledby="atlasMode">
+<section id="orbit" class="orbit" aria-label="Interactive Earth">
+  <div class="star-field" aria-hidden="true"></div>
+  <div id="stage" class="stage" tabindex="0" role="region" aria-label="Earth globe. Drag to rotate, click to drop a pin, use plus and minus to zoom, or use the arrow keys to rotate.">
+    <div id="sphereBox"><img id="poster" src="media/globe-poster.webp?v=globe-hd" width="960" height="960" fetchpriority="high" alt=""><canvas id="sphere" aria-hidden="true"></canvas></div>
+    <div id="detailMap" hidden></div>
+    <canvas id="weatherFx" aria-hidden="true"></canvas>
+    <div id="pinLabel" class="pin-label" hidden><i></i><span></span></div>
+  </div>
+  <div class="hero-copy">
+    <div class="pin-meta"><span class="sight" aria-hidden="true"></span><span id="heroRegion">Karnataka, India</span></div>
+    <h2 id="heroPlace">Bengaluru</h2>
+    <p id="heroCondition" class="hero-conditions">Reading the weather…</p>
+    <div class="hero-links"><button class="light-button" id="dive"><span data-icon="focus"></span>Explore pin</button><a href="./#weather">View forecast</a></div>
+  </div>
+  <div class="map-ident" hidden><button class="dark-button" id="backOrbit"><span data-icon="orbit"></span>Globe</button><span id="mapName">Bengaluru</span></div>
+  <div class="scene-compass" aria-hidden="true"><span>N</span><i></i></div>
+  <button class="atlas-return" id="closeAtlasViewer" type="button">Close</button><p class="atlas-mode"><span id="atlasMode">Photorealistic</span><small id="atlasStatus" role="status"></small><small id="windPin" hidden></small></p>
+  <aside class="wind-legend" aria-label="Wind speed legend">
+    <strong>Wind speed</strong><span>km/h at 10 m</span>
+    <div class="wind-scale"></div><div class="wind-scale-labels"><span>0</span><span>12</span><span>28</span><span>50+</span></div>
+  </aside>
+  <div class="wind-timeline" id="windTimeline" hidden>
+    <button id="windPlayback" type="button" aria-label="Play wind forecast">Play</button>
+    <label for="windHour"><strong>Wind forecast</strong><output id="windTime" for="windHour"></output></label>
+    <input id="windHour" type="range" min="0" max="0" value="0" aria-label="Wind forecast time">
+  </div>
+  <div class="hero-rail">
+    <div class="rail-left"><button id="layerButton" class="rail-button" aria-expanded="false" aria-controls="layerMenu"><span data-icon="layers"></span>Layers</button><span id="scaleText" class="rail-meta">Orbital view</span></div>
+    <div class="rail-right"><button class="rail-button" id="motion" aria-label="Pause globe motion"><span data-icon="pause"></span></button><div class="zoom-pair"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
+  </div>
+  <div id="layerMenu" class="layers-menu" hidden>
+    <h2>Map layers</h2>
+    <div id="layerOptions" class="layer-options" role="radiogroup" aria-label="Map appearance">
+      <label><input type="radio" name="base" value="sat" checked><i class="layer-swatch swatch-sat" aria-hidden="true"></i><span>Satellite</span></label>
+      <label><input type="radio" name="base" value="street"><i class="layer-swatch swatch-street" aria-hidden="true"></i><span>Streets</span></label>
+    </div>
+    <label class="event-option"><input type="checkbox" id="reportCheck"> Reported natural events</label>
+    <small id="layerNote" role="status"></small><img id="layerLegend" alt="Weather imagery colour scale" hidden>
+  </div>
+  <div class="scene-credit" id="sceneCredit">NASA composite · illustrative lighting</div>
+</section>
+</dialog>
+</main>
+<footer class="footer"><div class="shell"><button id="sourcesButton">Data &amp; imagery</button><a href="https://strr.tech" class="strr-credit">an <strong>strr</strong> product</a></div></footer>
+<dialog id="searchDialog"><div class="dialog-head"><h2>Find a place</h2><button class="icon-btn" data-close aria-label="Close search">×</button></div><label class="search-input"><span data-icon="search"></span><input id="query" type="search" placeholder="City or latitude, longitude" autocomplete="off" aria-label="City or latitude, longitude"></label><p id="searchStatus" class="detail-note" role="status"></p><div id="matches" class="matches"></div></dialog>
+<dialog id="sourcesDialog"><div class="dialog-head"><h2>Data &amp; imagery</h2><button data-close class="icon-btn" aria-label="Close">×</button></div><div class="sources-list">
+  <p><b>Weather, air and waves</b> Model estimates from Open-Meteo and its weather, CAMS and marine providers. Times are shown in India Standard Time (IST). Each saved reading carries its date. <a href="https://open-meteo.com/">Open-Meteo</a></p>
+  <p><b>Imagery and terrain</b> Daytime surface adapted from <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/">NASA Blue Marble: Next Generation</a>. The illustrative cloud texture is resized and converted to an opacity mask from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Regional imagery is supplied by Esri and its imagery partners. Street mapping © OpenStreetMap contributors. Elevation from Terrarium terrain tiles. <a href="https://www.openstreetmap.org/copyright">OSM licence</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain tiles</a></p>
+  <p><b>Atlas maps</b> Country boundaries from <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Tectonic plate boundaries from <a href="https://github.com/fraxen/tectonicplates">PB2002 by Peter Bird, converted by Hugo Ahlenius / Nordpil</a> under the Open Data Commons Attribution License. Night imagery via <a href="https://github.com/vasturiano/three-globe">three-globe</a>.</p>
+  <p><b>Global weather imagery</b> IMERG satellite rain and MERRA-2 monthly temperature use NASA GIBS. RainViewer radar coverage varies by region. <a href="https://www.earthdata.nasa.gov/data/tools/gibs">NASA GIBS</a> · <a href="https://www.rainviewer.com/">RainViewer</a></p>
+  <p><b>Natural events</b> Dated NASA EONET reports and USGS significant earthquakes. Selected storm and volcano animations illustrate the event type. <a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://earthquake.usgs.gov/">USGS</a></p>
+  <p><b>Forest and storm photographs</b> NASA Earth Observatory. <a href="https://science.nasa.gov/earth/earth-observatory/tracking-amazon-deforestation-from-above-145988/">Amazon forest</a> · <a href="https://science.nasa.gov/earth/earth-observatory/hurricane-milton-crosses-florida-153440/">Hurricane Milton</a></p>
+</div></dialog>
+<noscript><p>Enable JavaScript to explore the interactive globe and location forecasts.</p></noscript>
+</body></html>

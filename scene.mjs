@@ -1,7 +1,7 @@
-import {readWind,windParticles} from './wind.mjs?v=wind-flow';
-import {atlasSurfaces,orbitalSurface} from './orbital-layer.mjs?v=wind-flow';
-import {$,clamp,wrapLon,icon,node,coordinates,rainRate,json,places} from './model.mjs';
-import {globeHit,globePoint,sphereRenderer,rotatePreviews} from './sphere.mjs?v=wind-flow';
+import {readWind,windParticles} from './wind.mjs?v=strr';
+import {atlasSurfaces,orbitalSurface} from './orbital-layer.mjs?v=globe-hd';
+import {$,clamp,wrapLon,icon,node,coordinates,rainRate,json,places,formatIST} from './model.mjs?v=strr';
+import {globeHit,globePoint,sphereRenderer,rotatePreviews} from './sphere.mjs?v=globe-hd';
 import {drawWeather} from './weather-art.mjs';
 
 export function createScene(onSelect){
@@ -41,7 +41,7 @@ export function createScene(onSelect){
   }
   $('closeAtlasViewer').onclick=()=>viewer.close();
   viewer.addEventListener('close',()=>{visible=false;cancelAnimationFrame(raf);raf=0});
-  viewer.querySelector('a[href="#weather"]').addEventListener('click',()=>viewer.close());
+  viewer.querySelector('.hero-links a').addEventListener('click',()=>viewer.close());
   document.querySelectorAll('a[href="#orbit"]').forEach(link=>link.addEventListener('click',event=>{
     event.preventDefault();
     if(mode==='map')returnOrbit();
@@ -55,7 +55,7 @@ export function createScene(onSelect){
     const preview=node('i',undefined,'atlas-preview');
     preview.setAttribute('aria-hidden','true');
     const canvas=node('canvas');
-    canvas.width=canvas.height=96;
+    canvas.width=canvas.height=288;
     preview.append(canvas);
     previews.set(key,canvas);
     button.append(preview,node('strong',title),node('small',description));
@@ -68,7 +68,7 @@ export function createScene(onSelect){
       stage.focus({preventScroll:true});
     };
     buttons.set(key,button);
-    gallery.append(button);
+    gallery?.append(button);
     if(key==='sat'||key==='street')continue;
     const entry=node('label'),radio=node('input'),swatch=node('i');
     radio.type='radio';radio.name='base';radio.value=key;
@@ -76,7 +76,7 @@ export function createScene(onSelect){
     entry.append(radio,swatch,node('span',title));
     $('layerOptions').append(entry);
   }
-  rotatePreviews(previews,atlasSurfaces,$('previewMotion'),viewer);
+  if(gallery)rotatePreviews(previews,atlasSurfaces,$('previewMotion'),viewer);
   function motionUI(){const btn=$('motion');btn.innerHTML=icon(paused?'play':'pause');btn.setAttribute('aria-label',paused?'Resume globe and weather motion':'Pause globe and weather motion');btn.setAttribute('aria-pressed',String(paused));btn.title=btn.getAttribute('aria-label')}
   motionUI();
   function resize(){
@@ -176,7 +176,7 @@ export function createScene(onSelect){
         const css=document.createElement('link');css.rel='stylesheet';css.href='vendor/leaflet.css';document.head.append(css);
         const styles=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject});
         const js=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='vendor/leaflet.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});
-        const [mod]=await Promise.all([import('./map-view.mjs?v=wind-flow'),js,styles]);
+        const [mod]=await Promise.all([import('./map-view.mjs?v=strr'),js,styles]);
         mapApi=await mod.createMap({onPin:select,onCamera:cameraChange,onTileStatus:text=>{$('scaleText').textContent=text}});
         return mapApi;
       })().catch(e=>{mapPromise=null;throw e});
@@ -274,7 +274,7 @@ export function createScene(onSelect){
       const records=await json('https://api.open-meteo.com/v1/forecast?'+params,fieldAbort.signal);if(seq!==fieldSeq||choice!=='field')return;
       points=records.map((r,i)=>({...cells[i],rate:rainRate(r.current),snow:r.current?.snowfall,code:r.current?.weather_code,soon:r.hourly?.precipitation_probability?.some(v=>v>=60)}));
       const count=points.filter(p=>p.rate>0).length;
-      $('layerNote').textContent=count+' of '+points.length+' model samples show rain · '+(records[0]?.current?.time||'').replace('T',' ')+' UTC. Dark clouds mark elevated rain chances within three hours.';
+      $('layerNote').textContent=count+' of '+points.length+' model samples show rain · '+formatIST(records[0]?.current?.time)+'. Dark clouds mark elevated rain chances within three hours.';
     }catch{if(seq===fieldSeq&&!fieldAbort.signal.aborted){points=[];fieldKey='';$('layerNote').textContent='Weather samples unavailable. Reselect the layer to retry.'}}
     dirty=true;request();
   }
@@ -287,7 +287,7 @@ export function createScene(onSelect){
   function applyWindHour(){
     const selected=windGrid.frames[+windHour.value];
     windGrid.vectors=selected.vectors;
-    $('windTime').textContent=selected.now?'Now':selected.time.replace('T',' ')+' UTC';
+    $('windTime').textContent=selected.now?'Now':formatIST(selected.time);
     windHour.setAttribute('aria-valuetext',$('windTime').textContent);
     updateWindPin();dirty=true;request();
   }
@@ -331,8 +331,7 @@ export function createScene(onSelect){
       windTimeline.hidden=grid.frames.length<2;
       paintWind=windParticles(windGrid,project,regional,stage.clientWidth*stage.clientHeight);
       applyWindHour();
-      const time=grid.time?.slice(11,16);
-      modeStatus.textContent=$('layerNote').textContent='Open-Meteo · 10 m wind · '+(time?time+' UTC':'latest model');
+      modeStatus.textContent=$('layerNote').textContent='Open-Meteo · 10 m wind · '+formatIST(grid.time);
       dirty=true;request();
     }catch{
       if(controller.signal.aborted)return;

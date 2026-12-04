@@ -1,0 +1,106 @@
+/* STRR dark palette, with higher-contrast secondary text for reading and controls. */
+:root {
+  color-scheme: dark;
+  --ink: #faf9f5;
+  --space: #0c0c0b;
+  --night: #181715;
+  --paper: #141413;
+  --white: #201f1c;
+  --gray: #c6c1b8;
+  --line: #504b43;
+  --rust: #e2a28d;
+  --salmon: #faf9f5;
+  --green: #abd3b1;
+}
+body, main { background: var(--paper); color: var(--ink); }
+.masthead { background: var(--space); color: var(--ink); border-bottom: 1px solid #34312c; }
+.main-nav a { color: var(--gray); white-space: nowrap; }
+.main-nav a:hover,.main-nav a[aria-current] { color: var(--ink); text-decoration-color: var(--rust); }
+.place-search, .atlas-motion { border-color: #756d62; }
+.place-search:hover, .atlas-motion:hover { background: #252320; }
+.atlas-horizon { background: radial-gradient(ellipse at 53% 135%, #5b5045 0 36%, #27241f 49%, transparent 67%),radial-gradient(ellipse at 25% 0%, #27241f, transparent 60%); }
+.atlas-horizon::after { opacity: .22; }
+.atlas-view { border-bottom-color: #4f4940; }
+.atlas-view small, .rail-meta { color: #ddd8cf; }
+.atlas-view[aria-pressed=true] strong { text-decoration-color: var(--rust); }
+.atlas-preview canvas { image-rendering: auto; }
+.location-strip { background: var(--space); }
+.location-strip::after { height: 40px; background: linear-gradient(var(--space),var(--paper)); }
+.signals { background: var(--paper); border-color: var(--line); }
+.signals h1, #experiments h1 { font: 400 clamp(3rem,7vw,6.8rem)/.94 var(--serif); letter-spacing: -.025em; margin: 0; }
+.signals .section-heading,.signals .signal-grid { max-width: 100%; }
+.signals .storm-plate img { max-height: 330px; }
+#reports:empty { min-height: 30px; }
+:is(.hour, .segmented button, .hour-foot button, .outline-button, .icon-btn, .report-item, .lab-tabs button, .matches button, summary, .signal-grid select) { color: var(--ink); }
+.segmented { background: #2a2824; }
+.segmented button[aria-pressed=true], .hour[aria-pressed=true] { background: #39332c; }
+.hour i, .range-line { background: #423b32; }
+.hour i::after, .range-line i { background: #d9896d; }
+.hour svg, .week-row svg { color: #e2a28d; }
+.detail-note, .notice, figcaption, .vitals dt, .readings dt, .field-name, #eventSource,
+.matches small, .hour-detail, .hour-foot, #weatherTime, #drainText, .lab-inputs p { color: var(--gray); }
+.report-item,.forecast-item,.lab-tabs { border-color: var(--line); }
+.signal-grid select, .outline-button, .hour-foot button { border-color: #756d62; }
+.outline-button:hover, .icon-btn:hover, .matches button:hover, .report-item:hover { background: #2a2824; color: var(--ink); }
+.ink-button { background: #e4a38e; color: #231814; }
+.ink-button:hover { background: #f2bda9; color: #231814; }
+input[type=number], input[type=search], select { background: #201f1c; color: var(--ink); }
+input::placeholder { color: #bcb6ab; }
+.wind-dial { border-color: #847a6b; background: repeating-conic-gradient(#8c8274 0 1deg,transparent 1deg 15deg); }
+.aqi-scale { background: linear-gradient(90deg,#90ba91,#e1c482,#de9473,#bd84a2); }
+:focus-visible { outline: 2px solid #f2b096; outline-offset: 4px; }
+dialog { background: #201f1c; color: var(--ink); border-color: #756d62; }
+#atlasViewer,.orbit:not(.is-map) { background: #141413; }
+.layers-menu { background: #201f1c; border-color: #756d62; }
+.layer-options label:has(:checked), .layer-options label:hover { background: #3c332b; border-color: #a18b7b; }
+.aside-credit,.art-caption { color: #eee7dc; }
+.drain-figure small { background: #201f1cf5; color: var(--ink); }
+.footer { background: #0c0c0b; border-top: 1px solid #34312c; color: #cfcbc2; }
+.footer .shell { justify-content: space-between; }
+.footer .strr-credit:not(.identity) {
+  display: inline-block;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid #34312c;
+  border-left: 3px solid #d9896d;
+  border-radius: 4px;
+  background: #141413;
+  color: #faf9f5;
+  font: 500 .78rem/1.4 var(--sans);
+  letter-spacing: .2px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.footer .strr-credit strong { color: #d9896d; font-weight: 700; }
+.footer .strr-credit:hover { border-color: #d9896d; }
+.footer .strr-credit:focus-visible { outline-color: #d9896d; outline-offset: 3px; }
+.climate { background: #181715; color: var(--ink); border-top: 1px solid #34312c; }
+.scenario-layout { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: clamp(30px,7vw,96px); align-items: start; }
+.scenario-controls > p:not(.kicker) { color: var(--gray); margin: 0 0 25px; }
+.scenario-controls h2 { margin-bottom: 14px; }
+.scenario-controls .slider-label { margin-top: 24px; }
+.scenario-controls input { accent-color: var(--rust); }
+.scenario-controls .climate-method { margin-top: 26px; color: var(--gray); }
+.scenario-controls .climate-method[open] { background: #24211e; }
+.scenario-controls .climate-method a { color: var(--rust); }
+.scenario-visual { min-width: 0; padding: clamp(14px,2.6vw,26px); background: #201f1c; border: 1px solid #504b43; border-radius: 12px; }
+.scenario-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.scenario-head h3 { font-size: 1rem; font-family: var(--sans); }
+.scenario-head span { color: var(--rust); font-variant-numeric: tabular-nums; }
+.scenario-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding: 17px 0 19px; }
+.scenario-metrics b,.scenario-metrics span { display: block; }
+.scenario-metrics b { font: 400 clamp(1.23rem,2.5vw,2.2rem)/1.25 var(--serif); white-space: nowrap; }
+.scenario-metrics span,.scenario-note { color: var(--gray); font-size: .82rem; }
+.scenario-metrics > :first-child b { color: #e5a18a; }
+.scenario-metrics > :nth-child(2) b { color: #a4cead; }
+.scenario-metrics > :nth-child(3) b { color: #a4c9eb; }
+#scenarioChart { display: block; width: 100%; height: clamp(220px,28vw,310px); }
+.scenario-note { margin: 8px 0 0; }
+@media(max-width:850px){
+  .mast-inner { height: auto; min-height: 70px; flex-wrap: wrap; gap: 12px; padding-block: 14px; }
+  .main-nav { display: flex; order: 3; flex-basis: 100%; gap: 15px; overflow-x: auto; padding-bottom: 4px; }
+  .main-nav a { font-size: .86rem; }
+}
+@media(max-width:700px){ .scenario-layout { grid-template-columns: 1fr; } }
+
+.temp-line svg, .search-input > [data-icon] { color: var(--rust); }

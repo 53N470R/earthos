@@ -1,4 +1,4 @@
-import {$,clamp,formatLocal,json,places} from './model.mjs';
+import {$,clamp,formatIST,json,places} from './model.mjs?v=strr';
 let loading;
 function leaflet(){
   if(window.L)return Promise.resolve(window.L);
@@ -102,7 +102,7 @@ export async function createMap({onPin,onCamera,onTileStatus}){
         if(stamp!==layerVersion)return;
         const r=radarInfo.data,f=r.radar.past.at(-1);if(!f)throw Error();
         path=r.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png';limit=7;attribution='RainViewer';
-        note.textContent='Radar · '+new Date(f.time*1000).toISOString().slice(0,16).replace('T',' ')+' UTC. Coverage varies by country.';
+        note.textContent='Radar · '+formatIST(f.time*1000)+'. Coverage varies by country.';
       }else{
         const rain=mode==='satRain',product=rain?'IMERG_Precipitation_Rate_30min':'MERRA2_2m_Air_Temperature_Monthly';
         path='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+product+'/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png';

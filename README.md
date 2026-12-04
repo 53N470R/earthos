@@ -4,7 +4,7 @@ Extract the ZIP. On Windows, double-click start-local.cmd, then open http://loca
 
 ## Demonstrate breadth-first search
 
-1. Open Experiments and find Drainage records.
+1. Open Water Lab (`/bfs/`) and find Drainage records.
 2. Click Bengaluru network to select Silk Board Junction, then press Esc to close the map.
 3. Click Check this pin. When the nearby lines load, click Trace connected drains (BFS).
 4. On the map, compare the connected trace with Show nearby lines. Close the map to see the BFS point and segment counts.
