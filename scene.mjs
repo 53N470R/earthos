@@ -1,7 +1,7 @@
 import {readWind,windParticles} from './wind.mjs?v=strr';
 import {atlasSurfaces,orbitalSurface} from './orbital-layer.mjs?v=india-pov';
 import {$,clamp,wrapLon,icon,node,coordinates,rainRate,json,places,formatIST} from './model.mjs?v=strr';
-import {globeHit,globePoint,sphereRenderer,rotatePreviews} from './sphere.mjs?v=globe-hd';
+import {globeHit,globePoint,sphereRenderer,rotatePreviews} from './sphere.mjs?v=preview-ready';
 import {drawWeather} from './weather-art.mjs';
 
 export function createScene(onSelect){
@@ -33,9 +33,16 @@ export function createScene(onSelect){
   const modeName=$('atlasMode'), modeStatus=$('atlasStatus');
   const gallery=$('atlasViews'),viewer=$('atlasViewer');
   const previews=new Map();
+  let viewerRendererStarted=false;
+  function startViewerRenderer(){
+    if(viewerRendererStarted)return;
+    viewerRendererStarted=true;
+    sphereRenderer($('sphere')).then(r=>{renderSphere=r;if(overlay)r.surface(overlay,overlayOpacity);dirty=true;request()}).catch(()=>{$('scaleText').textContent='Orbital image · map available';sphere.ondblclick=()=>detail(pin,12)});
+  }
   function openViewer(){
     if(viewer.open)return;
     viewer.showModal();
+    startViewerRenderer();
     visible=true;
     resize();queueField();
   }
@@ -385,7 +392,7 @@ export function createScene(onSelect){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();menuBtn.focus()}});
   window.setInterval(()=>{if(choice==='field'||choice==='wind')queueField()},600000);
   resize();updatePin(pin,false);
-  sphereRenderer($('sphere')).then(r=>{renderSphere=r;if(overlay)r.surface(overlay,overlayOpacity);dirty=true;request()}).catch(()=>{$('scaleText').textContent='Orbital image · map available';sphere.ondblclick=()=>detail(pin,12)});
+
   return {
     updatePin,
     focus(p,local=false){updatePin(p);if(local||mode==='map')detail(p,13);else openViewer()},

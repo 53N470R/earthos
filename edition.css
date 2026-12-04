@@ -281,7 +281,6 @@ main:has(#weather){background:var(--paper)}
 #atlasViewer .is-map .atlas-return { display: block; inset: 22px 5vw auto auto; }
 .atlas-preview { position: relative; }
 .atlas-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.atlas-preview:has(.is-rotating) { background-image: none; }
 .atlas-preview .is-rotating { opacity: 1; }
 .view-night .atlas-preview .is-rotating { filter: brightness(1.35); }
 .view-temperature .atlas-preview .is-rotating { filter: sepia(.6) saturate(1.7); }
@@ -365,3 +364,18 @@ html { scrollbar-gutter: stable; }
   .orbit.is-map.is-wind .atlas-mode { top: 111px; }
   .wind-timeline { bottom: 79px; }
 }
+
+/* Landing posters are rendered at the exact initial orbit pose. */
+#atlasViews .view-events .atlas-preview { background: url("media/orbit-start-events.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-field .atlas-preview { background: url("media/orbit-start-field.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-night .atlas-preview { background: url("media/orbit-start-night.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-plates .atlas-preview { background: url("media/orbit-start-plates.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-political .atlas-preview { background: url("media/orbit-start-political.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-radar .atlas-preview { background: url("media/orbit-start-radar.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-sat .atlas-preview { background: url("media/orbit-start-sat.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-satRain .atlas-preview { background: url("media/orbit-start-satRain.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-street .atlas-preview { background: url("media/orbit-start-street.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-surface .atlas-preview { background: url("media/orbit-start-surface.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-temperature .atlas-preview { background: url("media/orbit-start-temperature.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .view-wind .atlas-preview { background: url("media/orbit-start-wind.webp") center / 100% 100% no-repeat; filter: none; }
+#atlasViews .atlas-view .atlas-preview:has(.is-rotating) { background-image: none; }

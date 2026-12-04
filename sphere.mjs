@@ -31,7 +31,7 @@ void main(){
 }`;
 function readImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Image unavailable'));im.src=src})}
 function gpu(canvas,images,preview=false){
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,depth:false,stencil:false,powerPreference:'low-power'});
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:!preview,premultipliedAlpha:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl)return null;
   const program=gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -84,6 +84,15 @@ function gpu(canvas,images,preview=false){
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   };
   draw.surface=image=>upload(image,landTexture,0);
+  draw.addTexture=image=>{
+    const texture=gl.createTexture();
+    upload(image,texture,0);
+    return texture;
+  };
+  draw.useTexture=texture=>{
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D,texture||landTexture);
+  };
   return draw;
 }
 // In software, inverse-project actual satellite pixels. The normal field is reused on every drag.
@@ -141,77 +150,145 @@ export async function sphereRenderer(canvas){
 }
 
 export function rotatePreviews(previews,surfaces,toggle,viewer){
+  const defaultSurface='media/surface.webp?v=globe-hd';
   const visible=new Set();
-  const images=new Map();
-  const renderers=new Map();
-  let frame=0,last=0,playing=true;
-  function request(){
-    if(!frame&&visible.size&&playing&&!document.hidden&&!viewer.open)frame=requestAnimationFrame(draw);
+  const textures=new Map();
+  const sizes=new Map();
+  let styles=[],renderSize=0;
+  const buffer=document.createElement('canvas');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0,lastTime=null,longitude=18,playing=!motion.matches;
+  let paint,initializing,unavailable=false,started=false;
+  const pageLoaded=document.readyState==='complete'?Promise.resolve():
+    new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+  const idle=()=>new Promise(resolve=>{
+    if('requestIdleCallback' in window)window.requestIdleCallback(resolve,{timeout:600});
+    else setTimeout(resolve,32);
+  });
+  // Give the poster and UI a chance to paint between GPU uploads.
+  let uploadQueue=pageLoaded.then(()=>new Promise(resolve=>setTimeout(resolve,160)));
+  function scheduleUpload(upload){
+    const next=uploadQueue.then(idle).then(upload);
+    uploadQueue=next.catch(()=>{});
+    return next;
   }
-  function image(path){
-    if(!images.has(path))images.set(path,readImage(path).then(source=>{
-      const small=document.createElement('canvas');
-      small.width=Math.min(2048,source.width);small.height=small.width/2;
-      const context=small.getContext('2d');context.imageSmoothingQuality='high';
-      context.drawImage(source,0,0,small.width,small.height);
-      return small;
-    }));
-    return images.get(path);
+
+  function updateToggle(){
+    toggle.textContent=playing?'Pause previews':'Play previews';
+  }
+  function request(){
+    if(unavailable||!styles.length||!playing||document.hidden||viewer.open){
+      cancelAnimationFrame(frame);
+      frame=0;
+      lastTime=null;
+    }else if(!frame){
+      frame=requestAnimationFrame(draw);
+    }
+  }
+  function initialize(){
+    if(initializing)return;
+    initializing=pageLoaded.then(()=>Promise.all([readImage(defaultSurface),readImage('media/cloud-mask.webp?v=globe-hd')]))
+      .then(images=>scheduleUpload(()=>{
+        paint=gpu(buffer,images,true);
+        if(!paint)throw Error('Preview WebGL unavailable');
+        // The initial texture is already uploaded at its native resolution.
+        textures.set(defaultSurface,null);
+        request();
+      })).catch(()=>{unavailable=true;request()});
+  }
+  function getTexture(path){
+    if(!textures.has(path)){
+      textures.set(path,undefined);
+      readImage(path).then(image=>scheduleUpload(()=>{
+        textures.set(path,paint.addTexture(image));
+        request();
+      })).catch(()=>{textures.set(path,false);request()});
+    }
+    return textures.get(path);
   }
   function draw(time){
     frame=0;
-    if(!playing||viewer.open||document.hidden)return;
-    if(time-last>=75){
-      last=time;
-      const rendered=new Set();
-      const size=Math.min(480,Math.max(288,...Array.from(visible,canvas=>
-        Math.ceil(canvas.clientWidth*Math.min(2.5,1.35*(devicePixelRatio||1))))));
-      for(const [key,canvas] of previews){
-        if(!visible.has(canvas))continue;
-        const texture=surfaces[key]?.[0]||'media/surface.webp?v=globe-hd';
-        const style=surfaces[key]||key==='surface'?texture+':clear':texture;
-        if(!renderers.has(style)){
-          renderers.set(style,null);
-          Promise.all([image(texture),image('media/cloud-mask.webp?v=globe-hd')]).then(textures=>{
-            let buffer=document.createElement('canvas'),paint;
-            try{paint=gpu(buffer,textures,true)}catch{}
-            const cpu=!paint;
-            if(cpu){buffer=document.createElement('canvas');paint=software(buffer,textures)}
-            renderers.set(style,{buffer,paint,cpu});
-          }).catch(()=>{});
+    if(!paint){initialize();return}
+    // Warm every initially visible layer before revealing any moving globe.
+    if(!started){
+      for(const {path} of styles)getTexture(path);
+      if(styles.some(({path})=>textures.get(path)===undefined))return;
+    }
+    if(lastTime!==null)longitude=wrapLon(longitude+Math.min(time-lastTime,50)*.011);
+    lastTime=time;
+    for(const {path,clear,targets} of styles){
+      const texture=getTexture(path);
+      if(texture===undefined||texture===false)continue;
+      paint.useTexture(texture);
+      paint({lat:18,lon:longitude},renderSize,clear?0:.71,0,true);
+      for(const target of targets){
+        const {canvas,context,size}=target;
+        context.drawImage(buffer,0,0,size,size);
+        if(!target.ready){
+          canvas.classList.add('is-rotating');
+          target.ready=true;
         }
-        const renderer=renderers.get(style);
-        if(!renderer)continue;
-        if(!rendered.has(style)){
-          renderer.paint({lat:18,lon:((time*.011+198)%360)-180},renderer.cpu?Math.min(245,size):size,style.endsWith(':clear')?0:.71,0,renderer.cpu);
-          rendered.add(style);
-        }
-        const context=canvas.getContext('2d');
-        if(canvas.width!==size)canvas.width=canvas.height=size;
-        context.imageSmoothingQuality='high';
-        context.clearRect(0,0,size,size);
-        context.drawImage(renderer.buffer,0,0,size,size);
-        canvas.classList.add('is-rotating');
       }
     }
+    started=true;
     request();
   }
-  // The preview box stays visible while its transparent canvas warms up.
-  const boxes=new Map([...previews.values()].map(canvas=>[canvas.parentElement,canvas]));
+  function updateVisibleStyles(){
+    const groups=new Map();
+    renderSize=0;
+    for(const target of visible){
+      const size=sizes.get(target)||0;
+      if(!size)continue;
+      if(target.size!==size){
+        target.canvas.width=target.canvas.height=size;
+        target.context.globalCompositeOperation='copy';
+        target.size=size;
+      }
+      renderSize=Math.max(renderSize,size);
+      const {path,clear}=target;
+      const id=path+':'+clear;
+      if(!groups.has(id))groups.set(id,{path,clear,targets:[]});
+      groups.get(id).targets.push(target);
+    }
+    styles=[...groups.values()];
+    request();
+  }
+  const boxes=new Map();
+  for(const [key,canvas] of previews){
+    const context=canvas.getContext('2d');
+    if(!context)continue;
+    boxes.set(canvas.parentElement,{
+      canvas,context,path:surfaces[key]?.[0]||defaultSurface,
+      clear:Boolean(surfaces[key])||key==='surface',size:0,ready:false,
+    });
+  }
   const boxObserver=new IntersectionObserver(entries=>{
     for(const entry of entries){
-      const canvas=boxes.get(entry.target);
-      if(entry.isIntersecting)visible.add(canvas);
-      else visible.delete(canvas);
+      const target=boxes.get(entry.target);
+      if(entry.isIntersecting)visible.add(target);
+      else visible.delete(target);
     }
+    updateVisibleStyles();
+  });
+  const resizeObserver=new ResizeObserver(entries=>{
+    for(const entry of entries){
+      const size=Math.min(480,Math.round(entry.contentRect.width*Math.min(devicePixelRatio||1,2)));
+      sizes.set(boxes.get(entry.target),size);
+    }
+    updateVisibleStyles();
+  });
+  for(const box of boxes.keys()){
+    boxObserver.observe(box);
+    resizeObserver.observe(box);
+  }
+  buffer.addEventListener('webglcontextlost',()=>{
+    unavailable=true;
+    for(const target of boxes.values())target.canvas.classList.remove('is-rotating');
     request();
   });
-  for(const box of boxes.keys())boxObserver.observe(box);
-  toggle.onclick=()=>{
-    playing=!playing;
-    toggle.textContent=playing?'Pause previews':'Play previews';
-    request();
-  };
+  toggle.onclick=()=>{playing=!playing;updateToggle();request()};
+  motion.addEventListener('change',()=>{playing=!motion.matches;updateToggle();request()});
   viewer.addEventListener('close',request);
   document.addEventListener('visibilitychange',request);
+  updateToggle();
 }
