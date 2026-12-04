@@ -1,5 +1,5 @@
 import {$,places,coordinates,icon,node,json,weatherURL,airURL,parseCoord,groupRows,formatIST,codeInfo,measure} from './model.mjs?v=strr';
-import {createScene} from './scene.mjs?v=globe-hd';
+import {createScene} from './scene.mjs?v=india-pov';
 import {forecastPanel,renderPrediction} from './forecast.mjs?v=strr';
 import {createLabs} from './labs.mjs?v=strr';
 

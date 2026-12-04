@@ -266,7 +266,7 @@ main:has(#weather){background:var(--paper)}
 .view-surface .atlas-preview,.swatch-surface { background: url("media/preview-surface.webp?v=globe-hd") center / cover; filter: none; }
 .view-plates .atlas-preview,.swatch-plates { background: url("media/preview-plates.webp?v=globe-hd") center / cover; }
 .view-night .atlas-preview,.swatch-night { background: url("media/preview-night.webp?v=globe-hd") center / cover; }
-.view-political .atlas-preview,.swatch-political { background: url("media/preview-political.webp?v=globe-hd") center / cover; }
+.view-political .atlas-preview,.swatch-political { background: url("media/preview-political.webp?v=india-pov") center / cover; }
 .orbit.is-map .layer-options label:has(input:is([value="plates"],[value="night"],[value="political"])){display:none}
 #atlasViewer {
   width: min(1260px, calc(100% - 28px));

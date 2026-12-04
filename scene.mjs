@@ -1,5 +1,5 @@
 import {readWind,windParticles} from './wind.mjs?v=strr';
-import {atlasSurfaces,orbitalSurface} from './orbital-layer.mjs?v=globe-hd';
+import {atlasSurfaces,orbitalSurface} from './orbital-layer.mjs?v=india-pov';
 import {$,clamp,wrapLon,icon,node,coordinates,rainRate,json,places,formatIST} from './model.mjs?v=strr';
 import {globeHit,globePoint,sphereRenderer,rotatePreviews} from './sphere.mjs?v=globe-hd';
 import {drawWeather} from './weather-art.mjs';

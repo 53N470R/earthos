@@ -1,7 +1,7 @@
 import {formatIST} from './model.mjs?v=strr';
 const size = 1024;
 export const atlasSurfaces={
-  political:['media/earth-political.webp?v=globe-hd','Natural Earth · administrative boundaries'],
+  political:['media/earth-political.webp?v=india-pov','Natural Earth · administrative boundaries (India viewpoint)'],
   plates:['media/earth-plates.webp?v=globe-hd','PB2002 · Peter Bird and Hugo Ahlenius / Nordpil'],
   night:['media/earth-night.jpg','Earth at night · imagery via three-globe'],
 };
